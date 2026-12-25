@@ -1,0 +1,12 @@
+line-length = 120
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "B", "UP", "S", "C90"]
+# B008: FastAPI declares parameters as defaults. S310: the only URLs opened are our own services.
+ignore = ["B008", "S310"]
+
+[lint.per-file-ignores]
+"api/tests/*" = ["S101"]
+"scripts/*" = ["S101", "S603", "S607"]  # checks assert by design and run docker
+"embeddings/warmup.py" = ["S101"]

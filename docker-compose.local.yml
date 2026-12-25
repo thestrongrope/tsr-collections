@@ -1,0 +1,4 @@
+# Local use only: publishes the API on http://127.0.0.1:8788 (COLLECTIONS_PORT=0 picks a free port).
+services:
+  collections-api:
+    ports: ["127.0.0.1:${COLLECTIONS_PORT:-8788}:8000"]

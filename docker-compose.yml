@@ -1,0 +1,67 @@
+# TSR Collections: the public API and its search engine. Deployed by Dokploy, which routes
+# https://hadith.ahlebaytrepo.com/api/v1 to collections-api:8000 (path kept as it is).
+# Nothing publishes a port here; for local use add docker-compose.local.yml.
+
+x-api: &api
+  build: ./api
+  image: tsr-collections-api:local
+  environment:
+    ELASTICSEARCH_URL: http://collections-search:9200
+    EMBEDDINGS_URL: http://collections-embeddings:8000
+    EXTRA_COLLECTIONS: ${EXTRA_COLLECTIONS:-}
+  depends_on:
+    collections-search:
+      condition: service_healthy
+
+services:
+  collections-api:
+    <<: *api
+    networks: [default, backend]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/livez', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  collections-search:
+    image: elastic/elasticsearch:9.2.3
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"  # reachable only on the internal network below
+      ingest.geoip.downloader.enabled: "false"
+      ES_JAVA_OPTS: ${COLLECTIONS_ES_JAVA_OPTS:--Xms512m -Xmx512m}
+    volumes:
+      - search-data:/usr/share/elasticsearch/data
+    networks: [backend]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=3s"]
+      interval: 5s
+      timeout: 4s
+      start_period: 20s
+      retries: 24
+
+  # Query vectors for topic search by meaning. The model is downloaded when the image is built.
+  # If this service is down, topic search falls back to keywords.
+  collections-embeddings:
+    build: ./embeddings
+    image: tsr-collections-embeddings:local
+    networks: [backend]
+    restart: unless-stopped
+    mem_limit: 1g
+
+  # Loads a release: see README, "Data".
+  collections-indexer:
+    <<: *api
+    profiles: [tools]
+    entrypoint: ["python", "indexer.py"]
+    networks: [backend]
+
+networks:
+  backend:
+    internal: true
+
+volumes:
+  search-data:
