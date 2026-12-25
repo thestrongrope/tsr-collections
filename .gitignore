@@ -1,0 +1,23 @@
+# Secrets and local config: never committed
+.env
+.env.*
+!.env.example
+
+# Corpus data and releases: never committed (see README, "Data")
+*.ndjson
+*.ndjson.gz
+*.parquet
+*.duckdb
+*.db
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+.claude/
