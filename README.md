@@ -11,7 +11,7 @@ lecture transcripts, searchable in Arabic, Persian and English. No key is needed
 
 | Folder | What it is |
 |---|---|
-| `api/` | the API (`api.py`), the release importer (`indexer.py`) and the instructions for AI agents (`agents.md`) |
+| `api/` | the API (`api.py`), the release importer (`indexer.py`), the exporter (`exporter.py`) and the instructions for AI agents (`agents.md`) |
 | `embeddings/` | the small service that lets topics be searched by meaning |
 | `scripts/smoke_compose.py` | starts a throwaway stack with a synthetic release and checks it |
 | `scripts/smoke.py` | checks a running API that holds the full release |
@@ -46,6 +46,19 @@ docker compose --profile tools run --rm -T collections-indexer --version <name> 
 The importer checks the counts before it switches the API to the new release. Go back to an earlier one with
 `--activate <name>`. Only the five public collections are accepted and served; a private edition names any
 others in `EXTRA_COLLECTIONS`.
+
+### Copy the data from a running stack
+
+`exporter.py` writes the active release of another search engine in the form the importer reads. It changes
+nothing in the source. Run it on the server that holds both stacks:
+
+```sh
+docker run --rm --network <source stack's search network> -e ELASTICSEARCH_URL=http://<source search service>:9200 \
+  tsr-collections-api:local python exporter.py \
+  | docker compose -p <this stack's project> --profile tools run --rm --no-deps -T collections-indexer --version <name>
+```
+
+If the copy stops early, its last line is missing and the importer refuses to switch to it.
 
 ## Contributing
 
