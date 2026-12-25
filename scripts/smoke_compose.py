@@ -70,7 +70,10 @@ def main():
         run("run", "--rm", "--no-deps", "-T", "collections-indexer", "--version", "synthetic",
             input=release, text=True)
         check_release(call)
-        print("Passed: public API, browser access rules, release import and search.")
+        copy = run("run", "--rm", "--no-deps", "-T", "--entrypoint", "python", "collections-indexer", "exporter.py",
+                   stdout=subprocess.PIPE, text=True).stdout
+        assert [json.loads(line) for line in copy.splitlines()] == [WORK, PASSAGE, MANIFEST], copy
+        print("Passed: public API, browser access rules, release import, search and export.")
     finally:
         run("down", "--volumes")
 

@@ -4,6 +4,6 @@ WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PATH=/app/.venv/bin:$PATH
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-cache
-COPY api.py elastic.py indexer.py agents.md ./
+COPY api.py elastic.py indexer.py exporter.py agents.md ./
 USER 65532:65532
 CMD ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000"]
