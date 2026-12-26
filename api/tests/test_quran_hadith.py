@@ -61,7 +61,7 @@ def test_a_verse_is_taken_from_its_surah_and_names_the_provider(client, site):
 def test_hadith_answers_say_that_the_collection_may_be_incomplete(client, site):
     site.answers["/hadith/search"] = {"results": [], "total": 0}
     assert "incomplete" in client.get(f"{ROOT}/hadith/search", params={"q": "x"}).json()["provider"]["coverage"]
-    assert "incomplete" in client.get("/hadith", params={"q": "x"}).text
+    assert "incomplete" in client.get("/reader/hadith", params={"q": "x"}).text
 
 
 @pytest.mark.parametrize("path", ["quran/115", "quran/0/1", "hadith/books/..%2F..%2Fduas/chapters", "duas/x"])
@@ -78,7 +78,7 @@ def test_a_provider_failure_is_a_502(client, site, failure):
 
 def test_a_missing_hadith_is_a_404(client, site):
     assert client.get(f"{ROOT}/hadith/8").status_code == 404
-    assert client.get("/hadith/8").status_code == 404
+    assert client.get("/reader/hadith/8").status_code == 404
 
 
 def test_a_slow_provider_cannot_hold_every_thread(client, site):
@@ -94,25 +94,25 @@ def test_a_slow_provider_cannot_hold_every_thread(client, site):
 
 
 def test_our_commentary_is_shown_when_the_verse_cannot_be_fetched(client, site):
-    assert VERSE["text_en"] in client.get("/verses/1/1").text
+    assert VERSE["text_en"] in client.get("/reader/verses/1/1").text
     quran_hadith.surah_text.cache_clear()
     site.answers["/quran/1"] = URLError("down")
-    page = client.get("/verses/1/1")
+    page = client.get("/reader/verses/1/1")
     assert page.status_code == 200
     assert "Commentary" in page.text
 
 
 def test_a_hadith_page_is_cited_and_its_text_escaped(client, site):
-    page = client.get("/hadith/7").text
+    page = client.get("/reader/hadith/7").text
     assert "al-Majlisi, Bihar al-Anwar, vol. 2, p. 3, no. 4" in page
-    assert "https://collections.thestrongrope.com/hadith/7" in page
+    assert "https://hadith.ahlebaytrepo.com/reader/hadith/7" in page
     assert "&lt;b&gt;x&lt;/b&gt;" in page
 
 
 def test_a_snippet_keeps_only_its_marks(client, site):
     row = {**HADITH["hadith"], "snippet": "<mark>x</mark><script>y</script>"}
     site.answers["/hadith/search"] = {"results": [row], "total": 1}
-    page = client.get("/hadith", params={"q": "x"}).text
+    page = client.get("/reader/hadith", params={"q": "x"}).text
     assert "<mark>x</mark>&lt;script&gt;" in page
     assert "<script" not in page
 
@@ -124,13 +124,13 @@ def test_every_quran_and_dua_page_opens(client, site):
                      "/hadith/books": {"books": [{**HADITH["book"], "title_ar": "بحار", "hadith_count": 1}]},
                      "/hadith/01407/hadiths": {"hadiths": [HADITH["hadith"]], "total": 1}}
     for path in ("/quran", "/quran?q=x", "/quran/1", "/hadith", "/hadith/books/01407", "/duas", "/duas/1"):
-        assert client.get(path).status_code == 200, path
+        assert client.get("/reader" + path).status_code == 200, path
 
 
 def test_a_capped_count_is_shown_as_a_minimum(client, site):
     row = {**HADITH["hadith"], "page": -46, "snippet": "x"}
     site.answers["/hadith/search"] = {"results": [row], "total": 100}
-    page = client.get("/hadith", params={"q": "x"}).text
+    page = client.get("/reader/hadith", params={"q": "x"}).text
     assert "100 or more found" in page
     assert "p. -46" not in page
 

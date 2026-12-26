@@ -13,9 +13,9 @@
 <h2>Cite this passage</h2>
 <p><bdi dir="ltr">{{ row|cite }}</bdi><br>{{ site }}{{ row|link }}</p>
 <ul>
-<li>From: <a href="/works/{{ row.work_id|urlencode }}"><bdi>{{ row.title }}</bdi></a></li>
-{% if row.source == 'openiti' and row.page is not none %}<li><a href="/works/{{ row.work_id|urlencode }}?{% if row.volume is not none %}volume={{ row.volume }}&amp;{% endif %}page={{ row.page }}">The whole of this page</a></li>{% endif %}
-{% if row.surah and row.ayah %}<li><a href="/verses/{{ row.surah }}/{{ row.ayah }}">Narrations on Quran {{ row.surah }}:{{ row.ayah }}</a></li>{% endif %}
+<li>From: <a href="{{ base }}/works/{{ row.work_id|urlencode }}"><bdi>{{ row.title }}</bdi></a></li>
+{% if row.source == 'openiti' and row.page is not none %}<li><a href="{{ base }}/works/{{ row.work_id|urlencode }}?{% if row.volume is not none %}volume={{ row.volume }}&amp;{% endif %}page={{ row.page }}">The whole of this page</a></li>{% endif %}
+{% if row.surah and row.ayah %}<li><a href="{{ base }}/verses/{{ row.surah }}/{{ row.ayah }}">Narrations on Quran {{ row.surah }}:{{ row.ayah }}</a></li>{% endif %}
 {% if row.source_citations %}<li>Sources given: <bdi>{{ row.source_citations }}</bdi></li>{% endif %}
 {% if row.source_url and row.source_url.startswith(('https://', 'http://')) %}<li><a href="{{ row.source_url }}" rel="noopener">Original source</a></li>{% endif %}
 </ul>

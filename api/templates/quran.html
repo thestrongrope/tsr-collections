@@ -7,14 +7,14 @@
 <p>{{ parts.count(result) }} found.</p>
 {% for row in result.results %}
 <article>
-<h2><a href="/verses/{{ row.surah }}/{{ row.ayah }}">Quran {{ row.surah }}:{{ row.ayah }}, {{ row.surah_name_en }}</a></h2>
+<h2><a href="{{ base }}/verses/{{ row.surah }}/{{ row.ayah }}">Quran {{ row.surah }}:{{ row.ayah }}, {{ row.surah_name_en }}</a></h2>
 <p lang="ar" dir="rtl">{{ (row.snippet or row.text_ar)|marked }}</p>
 <p>{{ (row.snippet_en or row.text_en)|marked }}</p>
 </article>
 {% endfor %}
 {{ parts.pages(pager) }}
 {% else %}
-<ol>{% for row in surahs %}<li><a href="/quran/{{ row.number }}">{{ row.name_en }}</a> <span lang="ar" dir="rtl">{{ row.name_ar }}</span>, {{ row.ayah_count }} verses</li>{% endfor %}</ol>
+<ol>{% for row in surahs %}<li><a href="{{ base }}/quran/{{ row.number }}">{{ row.name_en }}</a> <span lang="ar" dir="rtl">{{ row.name_ar }}</span>, {{ row.ayah_count }} verses</li>{% endfor %}</ol>
 {% endif %}
 {{ parts.credit('/quran') }}
 {% endblock %}

@@ -8,17 +8,17 @@
 <ul>{% for line in lines %}<li>{{ line|replace('- ', '', 1) }}</li>{% endfor %}</ul>
 <h2>Quran, hadith and duas</h2>
 <ul>
-<li><a href="/quran">The Quran</a> in Arabic and English, with commentary on each verse</li>
-<li><a href="/hadith">Hadith</a>, searchable by words, by book and by page</li>
-<li><a href="/duas">Duas and ziyarat</a></li>
+<li><a href="{{ base }}/quran">The Quran</a> in Arabic and English, with commentary on each verse</li>
+<li><a href="{{ base }}/hadith">Hadith</a>, searchable by words, by book and by page</li>
+<li><a href="{{ base }}/duas">Duas and ziyarat</a></li>
 </ul>
 {{ parts.credit() }}
 <h2>Other ways in</h2>
 <ul>
-<li><a href="/topics">King of Links topics</a>, which can be searched by meaning</li>
-<li><a href="/verses/2/255">Commentary on a verse</a>: put the surah and verse in the address, such as /verses/2/255</li>
-<li><a href="/works">All works</a></li>
-<li><a href="/llms.txt">Guide for AI assistants</a></li>
+<li><a href="{{ base }}/topics">King of Links topics</a>, which can be searched by meaning</li>
+<li><a href="{{ base }}/verses/2/255">Commentary on a verse</a>: put the surah and verse in the address, such as {{ base }}/verses/2/255</li>
+<li><a href="{{ base }}/works">All works</a></li>
+<li><a href="{{ base }}/llms.txt">Guide for AI assistants</a></li>
 <li><a href="/api/v1/docs">API</a></li>
 </ul>
 {% endblock %}

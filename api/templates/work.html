@@ -8,7 +8,7 @@
 <form><label>Volume <input type="number" name="volume" min="0" value="{{ volume if volume is not none }}" required></label> <label>Page <input type="number" name="page" min="0" value="{{ page if page is not none }}" required></label> <button>Open</button></form>
 {% endif %}
 {% if row.topic_code %}
-<form action="/search"><input type="hidden" name="collection" value="kol"><input type="hidden" name="topic" value="{{ row.topic_code }}"><input type="search" name="q" aria-label="Search within this topic" required><button>Search within this topic</button></form>
+<form action="{{ base }}/search"><input type="hidden" name="collection" value="kol"><input type="hidden" name="topic" value="{{ row.topic_code }}"><input type="search" name="q" aria-label="Search within this topic" required><button>Search within this topic</button></form>
 {% endif %}
 {% if subtopics %}<h2>Subtopics</h2><ul>{% for topic in subtopics %}{{ parts.topic(topic) }}{% endfor %}</ul>{% endif %}
 {% if result.total or not subtopics %}<p>{{ parts.count(result) }} passages{% if page is not none %} on this page{% endif %}.</p>{% endif %}

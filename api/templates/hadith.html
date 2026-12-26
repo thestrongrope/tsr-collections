@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% import "parts.html" as parts %}
 {% block title %}{{ row|cite_hadith(book) }}{% endblock %}
-{% block head %}<link rel="canonical" href="{{ site }}/hadith/{{ row.id }}">{% endblock %}
+{% block head %}<link rel="canonical" href="{{ site }}{{ base }}/hadith/{{ row.id }}">{% endblock %}
 {% block main %}
 <h1>{{ row|cite_hadith(book) }}</h1>
 <p class="note">{% if row.chapter_title %}Chapter: <bdi>{{ row.chapter_title }}</bdi>{% endif %}{% if row.imam_name_ar %} · Attributed to: <bdi>{{ row.imam_name_ar }}</bdi>{% endif %}</p>
@@ -12,11 +12,11 @@
 {% if row.matn_en %}<p class="text">{{ row.matn_en }}</p>{% endif %}
 {% endif %}
 <h2>Cite this hadith</h2>
-<p><bdi dir="ltr">{{ row|cite_hadith(book) }}</bdi><br>{{ site }}/hadith/{{ row.id }}</p>
+<p><bdi dir="ltr">{{ row|cite_hadith(book) }}</bdi><br>{{ site }}{{ base }}/hadith/{{ row.id }}</p>
 <ul>
-<li><a href="/hadith/books/{{ row.book_id }}?volume={{ row.volume }}&amp;page={{ row.page }}">Hadiths on the same page</a></li>
-{% if previous %}<li><a href="/hadith/{{ previous }}" rel="prev">Previous hadith</a></li>{% endif %}
-{% if following %}<li><a href="/hadith/{{ following }}" rel="next">Next hadith</a></li>{% endif %}
+<li><a href="{{ base }}/hadith/books/{{ row.book_id }}?volume={{ row.volume }}&amp;page={{ row.page }}">Hadiths on the same page</a></li>
+{% if previous %}<li><a href="{{ base }}/hadith/{{ previous }}" rel="prev">Previous hadith</a></li>{% endif %}
+{% if following %}<li><a href="{{ base }}/hadith/{{ following }}" rel="next">Next hadith</a></li>{% endif %}
 </ul>
 {{ parts.credit('/hadith/%d'|format(row.id), hadith=True) }}
 {% endblock %}

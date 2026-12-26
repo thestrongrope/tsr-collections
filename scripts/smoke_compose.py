@@ -47,8 +47,8 @@ def check_release(call):
     assert [item["id"] for item in items] == [PASSAGE["id"]]
     assert "<mark>synthetic</mark>" in items[0]["snippets"]["text"][0]
     assert headers["Access-Control-Allow-Origin"] == TRUSTED
-    assert b"<mark>synthetic</mark>" in call("/search?q=synthetic")[0]
-    assert PASSAGE["text"].encode() in call("/passages/" + PASSAGE["id"])[0]
+    assert b"<mark>synthetic</mark>" in call("/reader/search?q=synthetic")[0]
+    assert PASSAGE["text"].encode() in call("/reader/passages/" + PASSAGE["id"])[0]
     batch = json.loads(call(PREFIX + "/passages/batch", body={"ids": [PASSAGE["id"], "missing"]})[0])["items"]
     assert [item["data"] and item["data"]["id"] for item in batch] == [PASSAGE["id"], None]
 

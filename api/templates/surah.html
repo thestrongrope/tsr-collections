@@ -6,9 +6,9 @@
 {% for row in ayahs %}
 <article id="{{ row.ayah }}">
 <p class="text" lang="ar" dir="rtl">{{ row.text_ar }}</p>
-<p class="text"><a href="/verses/{{ row.surah }}/{{ row.ayah }}">{{ row.surah }}:{{ row.ayah }}</a> {{ row.text_en }}</p>
+<p class="text"><a href="{{ base }}/verses/{{ row.surah }}/{{ row.ayah }}">{{ row.surah }}:{{ row.ayah }}</a> {{ row.text_en }}</p>
 </article>
 {% endfor %}
-<p>{% if surah.number > 1 %}<a href="/quran/{{ surah.number - 1 }}" rel="prev">Previous surah</a>{% endif %} {% if surah.number < 114 %}<a href="/quran/{{ surah.number + 1 }}" rel="next">Next surah</a>{% endif %}</p>
+<p>{% if surah.number > 1 %}<a href="{{ base }}/quran/{{ surah.number - 1 }}" rel="prev">Previous surah</a>{% endif %} {% if surah.number < 114 %}<a href="{{ base }}/quran/{{ surah.number + 1 }}" rel="next">Next surah</a>{% endif %}</p>
 {{ parts.credit('/quran/%d'|format(surah.number)) }}
 {% endblock %}

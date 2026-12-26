@@ -5,11 +5,11 @@
 {% if text %}
 <p class="text" lang="ar" dir="rtl">{{ text.text_ar }}</p>
 <p class="text">{{ text.text_en }}</p>
-<p class="note">Translation: {{ text.translator }}. <a href="/quran/{{ surah }}">The whole surah</a></p>
+<p class="note">Translation: {{ text.translator }}. <a href="{{ base }}/quran/{{ surah }}">The whole surah</a></p>
 {{ parts.credit('/quran/%d/%d'|format(surah, ayah)) }}
 {% endif %}
 <h2>Commentary</h2>
-<p>{% if source == 'alvahy' %}Narrations from the Ahl al-Bayt. <a href="/verses/{{ surah }}/{{ ayah }}?source=altafsir">See the Bakri tafsir works</a>{% else %}Bakri tafsir works. <a href="/verses/{{ surah }}/{{ ayah }}">See narrations from the Ahl al-Bayt</a>{% endif %}</p>
+<p>{% if source == 'alvahy' %}Narrations from the Ahl al-Bayt. <a href="{{ base }}/verses/{{ surah }}/{{ ayah }}?source=altafsir">See the Bakri tafsir works</a>{% else %}Bakri tafsir works. <a href="{{ base }}/verses/{{ surah }}/{{ ayah }}">See narrations from the Ahl al-Bayt</a>{% endif %}</p>
 <p>{{ parts.count(result) }} found.</p>
 {{ parts.passages(result) }}
 {{ parts.pages(pager) }}

@@ -8,7 +8,8 @@ lecture transcripts, searchable in Arabic, Persian and English. No key is needed
 - **What it holds today:** <https://hadith.ahlebaytrepo.com/api/v1/collections>
 
 The same texts are also plain web pages, for people and for AI assistants that can open a page but not call an
-API: `/`, `/search`, `/topics`, `/works`, `/verses/2/255`, `/quran`, `/hadith` and `/duas`, on the same server as the API.
+API: `/search`, `/topics`, `/works`,
+`/verses/2/255`, `/quran`, `/hadith` and `/duas`, all under <https://hadith.ahlebaytrepo.com/reader>.
 
 ## What is where
 
