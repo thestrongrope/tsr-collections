@@ -1,0 +1,34 @@
+{% macro direction(language) %}lang="{{ language or '' }}" dir="{{ 'rtl' if language in ('ar', 'fa', 'ur') else 'auto' }}"{% endmacro %}
+
+{% macro search_form(q='', collection=None) %}
+<form action="/search">
+<input type="search" name="q" value="{{ q }}" aria-label="Words to search for" maxlength="300" required>
+<select name="collection" aria-label="Collection">
+<option value="">All collections</option>
+{% for id, name in collection_names.items() %}<option value="{{ id }}"{% if id == collection %} selected{% endif %}>{{ name }}</option>
+{% endfor %}</select>
+<button>Search</button>
+</form>
+{% endmacro %}
+
+{% macro count(result) %}{{ '{:,}'.format(result.total) }}{% if result.total_relation == 'gte' %} or more{% endif %}{% endmacro %}
+
+{% macro topic(row) %}<li><a href="{{ row|link }}">{{ row.topic_code }} {{ row.title_en or row.title }}</a>{% if row.title_en %} <span lang="ar" dir="rtl">{{ row.title }}</span>{% endif %}</li>{% endmacro %}
+
+{% macro passages(result) %}
+{% for row in result['items'] %}
+<article>
+<h2><a href="{{ row|link }}">{{ row|cite }}</a></h2>
+<p class="text" {{ direction(row.language) }}>{{ row.text|excerpt }}</p>
+{% if row.translation and row.translation != row.text %}
+<p class="note">Translation ({{ languages.get(row.translation_language, row.translation_language) }})</p>
+<p class="text" {{ direction(row.translation_language) }}>{{ row.translation|excerpt }}</p>
+{% endif %}
+<p><a href="{{ row|link }}">Full passage and citation</a></p>
+</article>
+{% endfor %}
+{% endmacro %}
+
+{% macro pages(pager) %}
+{% if pager.previous or pager.next %}<p>{% if pager.previous %}<a href="{{ pager.previous }}" rel="prev">Previous page</a>{% endif %} {% if pager.next %}<a href="{{ pager.next }}" rel="next">Next page</a>{% endif %}</p>{% endif %}
+{% endmacro %}

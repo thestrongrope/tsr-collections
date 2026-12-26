@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% import "parts.html" as parts %}
+{% block title %}{{ detail }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block main %}
+<h1>{{ detail }}</h1>
+{{ parts.search_form() }}
+{% endblock %}

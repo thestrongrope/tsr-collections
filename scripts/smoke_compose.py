@@ -47,6 +47,8 @@ def check_release(call):
     assert [item["id"] for item in items] == [PASSAGE["id"]]
     assert "<mark>synthetic</mark>" in items[0]["snippets"]["text"][0]
     assert headers["Access-Control-Allow-Origin"] == TRUSTED
+    assert b"<mark>synthetic</mark>" in call("/search?q=synthetic")[0]
+    assert PASSAGE["text"].encode() in call("/passages/" + PASSAGE["id"])[0]
     batch = json.loads(call(PREFIX + "/passages/batch", body={"ids": [PASSAGE["id"], "missing"]})[0])["items"]
     assert [item["data"] and item["data"]["id"] for item in batch] == [PASSAGE["id"], None]
 
@@ -73,7 +75,7 @@ def main():
         copy = run("run", "--rm", "--no-deps", "-T", "--entrypoint", "python", "collections-indexer", "exporter.py",
                    stdout=subprocess.PIPE, text=True).stdout
         assert [json.loads(line) for line in copy.splitlines()] == [WORK, PASSAGE, MANIFEST], copy
-        print("Passed: public API, browser access rules, release import, search and export.")
+        print("Passed: public API, browser access rules, release import, search, reader pages and export.")
     finally:
         run("down", "--volumes")
 

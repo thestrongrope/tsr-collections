@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% import "parts.html" as parts %}
+{% block title %}{{ 'Search: ' ~ q if q else 'Search' }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block main %}
+<h1>{{ 'Search: ' ~ q if q else 'Search' }}</h1>
+{{ parts.search_form(q, collection) }}
+{% if topic %}<p>Only within King of Links topic {{ topic }}.</p>{% endif %}
+{% if topics %}
+<h2>King of Links topics close to this</h2>
+<ul>{% for row in topics %}{{ parts.topic(row) }}{% endfor %}</ul>
+{% endif %}
+{% if result %}
+<h2>Passages</h2>
+<p>{% if not result.total %}No passage contains these words. Try fewer words, or the Arabic.{% else %}{{ parts.count(result) }} {{ 'with this exact phrase' if exact else 'with all of these words; none has the exact phrase' }}.{% endif %}</p>
+{% for row in result['items'] %}
+<article>
+<h2><a href="{{ row|link }}">{{ row|cite }}</a></h2>
+{# The search engine escapes the text itself and adds only <mark>. #}
+{% if row.snippets.text %}<p {{ parts.direction(row.language) }}>{{ row.snippets.text[0]|safe }}</p>{% endif %}
+{% if row.snippets.translation and row.snippets.translation != row.snippets.text %}<p {{ parts.direction(row.translation_language) }}>{{ row.snippets.translation[0]|safe }}</p>{% endif %}
+<p class="note">{{ collection_names.get(row.collection, row.collection) }}</p>
+</article>
+{% endfor %}
+{{ parts.pages(pager) }}
+{% endif %}
+{% endblock %}

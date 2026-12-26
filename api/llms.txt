@@ -1,0 +1,25 @@
+# TSR Collections
+
+> A public library of narrations, tafsir, history, fiqh and lecture transcripts from The Strong Rope, as plain web pages. No key or sign-in is needed.
+
+## What it holds
+
+{collections}
+
+## Addresses to open
+
+- {site}/search?q=WORDS searches every collection. Add &collection=alvahy, bakri, fiqh, kol or youtube to search one.
+- {site}/topics?q=DESCRIPTION finds King of Links topics by meaning, in English.
+- {site}/topics lists the King of Links categories.
+- {site}/verses/SURAH/AYAH shows narrations on a verse; add ?source=altafsir for the Bakri tafsir works.
+- {site}/works?q=TITLE finds a book, topic or video.
+
+Search in Arabic first when you can: most of the texts are Arabic, and many have no English translation.
+
+## Citing
+
+- Open a result's own page and read the whole passage before quoting it.
+- Give the citation and the permanent link shown on that page, and label translations as translations.
+- If nothing is found, say so. Do not fill the gap from memory.
+
+If you can call an API, use {site}/api/v1/agents.md instead.

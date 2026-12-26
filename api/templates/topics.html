@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% import "parts.html" as parts %}
+{% block title %}King of Links topics{% endblock %}
+{% block main %}
+<h1>King of Links topics</h1>
+<p>Narrations filed by topic, each with its book, volume and page where known. Describe a subject in English to find topics by meaning, or use Arabic words from a title.</p>
+<form><input type="search" name="q" value="{{ q or '' }}" aria-label="Subject" maxlength="250"><button>Find topics</button></form>
+{% if q %}<p>{% if not result['items'] %}No topic is close to this.{% elif result.search_mode == 'semantic' %}Closest in meaning first.{% else %}Matched on title words.{% endif %}</p>{% endif %}
+<ul>{% for row in result['items'] %}{{ parts.topic(row) }}{% endfor %}</ul>
+{% endblock %}
