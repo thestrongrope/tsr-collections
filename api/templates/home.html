@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% import "parts.html" as parts %}
+{% block title %}Search the texts{% endblock %}
+{% block main %}
+<h1>TSR Collections</h1>
+<p>Narrations, tafsir, history, fiqh and lecture transcripts from The Strong Rope. Every passage has its own page with its citation, so people and AI assistants can check and quote it.</p>
+{{ parts.search_form() }}
+<h2>What is here</h2>
+<ul>{% for line in lines %}<li>{{ line|replace('- ', '', 1) }}</li>{% endfor %}</ul>
+<h2>Other ways in</h2>
+<ul>
+<li><a href="/topics">King of Links topics</a>, which can be searched by meaning</li>
+<li><a href="/verses/2/255">Narrations on a verse</a>: put the surah and verse in the address, such as /verses/2/255</li>
+<li><a href="/works">All works</a></li>
+<li><a href="/llms.txt">Guide for AI assistants</a></li>
+<li><a href="/api/v1/docs">API</a></li>
+</ul>
+{% endblock %}

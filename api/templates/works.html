@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% import "parts.html" as parts %}
+{% block title %}Works{% endblock %}
+{% block main %}
+<h1>Works{% if collection %}: {{ collection_names[collection] }}{% endif %}</h1>
+<p>{% for id, name in collection_names.items() %}<a href="/works?collection={{ id }}">{{ name }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+<form action="/works">
+{% if collection %}<input type="hidden" name="collection" value="{{ collection }}">{% endif %}
+<input type="search" name="q" value="{{ q or '' }}" aria-label="Title or author" maxlength="250">
+<button>Find a work</button>
+</form>
+<p>{{ parts.count(result) }} found.</p>
+<ul>{% for row in result['items'] %}<li><a href="{{ row|link }}"><bdi>{{ row.title_en or row.title }}</bdi></a>{% if row.author %}, <bdi>{{ row.author }}</bdi>{% endif %}</li>{% endfor %}</ul>
+{{ parts.pages(pager) }}
+{% endblock %}

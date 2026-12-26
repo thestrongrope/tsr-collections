@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% import "parts.html" as parts %}
+{% block title %}Quran {{ surah }}:{{ ayah }}{% endblock %}
+{% block main %}
+<h1>Quran {{ surah }}:{{ ayah }}</h1>
+<p>{% if source == 'alvahy' %}Narrations from the Ahl al-Bayt. <a href="/verses/{{ surah }}/{{ ayah }}?source=altafsir">See the Bakri tafsir works</a>{% else %}Bakri tafsir works. <a href="/verses/{{ surah }}/{{ ayah }}">See narrations from the Ahl al-Bayt</a>{% endif %}</p>
+<p>{{ parts.count(result) }} found.</p>
+{{ parts.passages(result) }}
+{{ parts.pages(pager) }}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% import "parts.html" as parts %}
+{% block title %}{{ row.title_en or row.title }}{% endblock %}
+{% block main %}
+<h1><bdi>{{ row.title_en or row.title }}</bdi></h1>
+{% if row.title_en %}<p {{ parts.direction(row.language) }}>{{ row.title }}</p>{% endif %}
+<p class="note">{{ collection_names.get(row.collection, row.collection) }}{% if row.author %} · <bdi>{{ row.author }}</bdi>{% endif %}{% if row.topic_code %} · Topic {{ row.topic_code }}{% endif %}</p>
+{% if row.source == 'openiti' %}
+<form><label>Volume <input type="number" name="volume" min="0" value="{{ volume if volume is not none }}" required></label> <label>Page <input type="number" name="page" min="0" value="{{ page if page is not none }}" required></label> <button>Open</button></form>
+{% endif %}
+{% if row.topic_code %}
+<form action="/search"><input type="hidden" name="collection" value="kol"><input type="hidden" name="topic" value="{{ row.topic_code }}"><input type="search" name="q" aria-label="Search within this topic" required><button>Search within this topic</button></form>
+{% endif %}
+{% if subtopics %}<h2>Subtopics</h2><ul>{% for topic in subtopics %}{{ parts.topic(topic) }}{% endfor %}</ul>{% endif %}
+{% if result.total or not subtopics %}<p>{{ parts.count(result) }} passages{% if page is not none %} on this page{% endif %}.</p>{% endif %}
+{{ parts.passages(result) }}
+{{ parts.pages(pager) }}
+{% endblock %}

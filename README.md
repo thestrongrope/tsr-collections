@@ -7,11 +7,15 @@ lecture transcripts, searchable in Arabic, Persian and English. No key is needed
 - **API reference:** <https://hadith.ahlebaytrepo.com/api/v1/docs>
 - **What it holds today:** <https://hadith.ahlebaytrepo.com/api/v1/collections>
 
+The same texts are also plain web pages, for people and for AI assistants that can open a page but not call an
+API: `/`, `/search`, `/topics`, `/works` and `/verses/2/255`, on the same server as the API.
+
 ## What is where
 
 | Folder | What it is |
 |---|---|
-| `api/` | the API (`api.py`), the release importer (`indexer.py`), the exporter (`exporter.py`) and the instructions for AI agents (`agents.md`) |
+| `api/` | the API (`api.py`; `main.py` starts it with the web pages), the release importer (`indexer.py`), the exporter (`exporter.py`) and the instructions for AI agents (`agents.md`) |
+| `api/reader.py`, `api/templates/` | the web pages, and `api/llms.txt`, their guide for AI assistants |
 | `embeddings/` | the small service that lets topics be searched by meaning |
 | `scripts/smoke_compose.py` | starts a throwaway stack with a synthetic release and checks it |
 | `scripts/smoke.py` | checks a running API that holds the full release |

@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% import "parts.html" as parts %}
+{% block title %}{{ row|cite }}{% endblock %}
+{% block head %}<link rel="canonical" href="{{ site }}{{ row|link }}">{% endblock %}
+{% block main %}
+<h1>{{ row|cite }}</h1>
+<p class="note">{{ collection_names.get(row.collection, row.collection) }}{% if row.narrator %} · Narrated from: <bdi>{{ row.narrator }}</bdi>{% endif %}{% if row.transcript_kind == 'asr' %} · Automatic transcript: check it against the video before quoting{% endif %}</p>
+<h2>Text{% if row.language %} ({{ languages.get(row.language, row.language) }}){% endif %}</h2>
+{% if row.text %}<p class="text" {{ parts.direction(row.language) }}>{{ row.text }}</p>{% else %}<p>The source holds no text for this record.</p>{% endif %}
+{% if row.translation and row.translation != row.text %}
+<h2>Translation ({{ languages.get(row.translation_language, row.translation_language) }})</h2>
+<p class="text" {{ parts.direction(row.translation_language) }}>{{ row.translation }}</p>
+{% endif %}
+<h2>Cite this passage</h2>
+<p><bdi dir="ltr">{{ row|cite }}</bdi><br>{{ site }}{{ row|link }}</p>
+<ul>
+<li>From: <a href="/works/{{ row.work_id|urlencode }}"><bdi>{{ row.title }}</bdi></a></li>
+{% if row.source == 'openiti' and row.page is not none %}<li><a href="/works/{{ row.work_id|urlencode }}?{% if row.volume is not none %}volume={{ row.volume }}&amp;{% endif %}page={{ row.page }}">The whole of this page</a></li>{% endif %}
+{% if row.surah and row.ayah %}<li><a href="/verses/{{ row.surah }}/{{ row.ayah }}">Narrations on Quran {{ row.surah }}:{{ row.ayah }}</a></li>{% endif %}
+{% if row.source_citations %}<li>Sources given: <bdi>{{ row.source_citations }}</bdi></li>{% endif %}
+{% if row.source_url and row.source_url.startswith(('https://', 'http://')) %}<li><a href="{{ row.source_url }}" rel="noopener">Original source</a></li>{% endif %}
+</ul>
+{% endblock %}
