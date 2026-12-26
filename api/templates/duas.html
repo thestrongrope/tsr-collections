@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% import "parts.html" as parts %}
+{% block title %}Duas and ziyarat{% endblock %}
+{% block main %}
+<h1>Duas and ziyarat</h1>
+{{ parts.find('/duas', q, 'Name or words of a dua', 'Find a dua') }}
+<p>{{ parts.count(result) }} found.</p>
+<ul>{% for row in result.duas %}<li><a href="/duas/{{ row.id }}">{{ row.title_en or row.title_ar }}</a></li>{% endfor %}</ul>
+{{ parts.pages(pager) }}
+{{ parts.credit() }}
+{% endblock %}

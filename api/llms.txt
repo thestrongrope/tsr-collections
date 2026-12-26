@@ -6,12 +6,17 @@
 
 {collections}
 
+It also shows the Quran, hadith and duas from Quran-Hadith.org by MahdiyyahUSA.
+
 ## Addresses to open
 
 - {site}/search?q=WORDS searches every collection. Add &collection=alvahy, bakri, fiqh, kol or youtube to search one.
 - {site}/topics?q=DESCRIPTION finds King of Links topics by meaning, in English.
 - {site}/topics lists the King of Links categories.
-- {site}/verses/SURAH/AYAH shows narrations on a verse; add ?source=altafsir for the Bakri tafsir works.
+- {site}/verses/SURAH/AYAH shows a verse and the narrations on it; add ?source=altafsir for the Bakri tafsir works.
+- {site}/quran/SURAH shows a surah in Arabic and English; {site}/quran?q=WORDS searches the Quran.
+- {site}/hadith?q=WORDS searches hadith books; {site}/hadith lists them.
+- {site}/duas?q=WORDS finds duas and ziyarat.
 - {site}/works?q=TITLE finds a book, topic or video.
 
 Search in Arabic first when you can: most of the texts are Arabic, and many have no English translation.
@@ -20,6 +25,6 @@ Search in Arabic first when you can: most of the texts are Arabic, and many have
 
 - Open a result's own page and read the whole passage before quoting it.
 - Give the citation and the permanent link shown on that page, and label translations as translations.
-- If nothing is found, say so. Do not fill the gap from memory.
+- If nothing is found, say so. Do not fill the gap from memory, and do not say that a hadith does not exist because it was not found here.
 
 If you can call an API, use {site}/api/v1/agents.md instead.

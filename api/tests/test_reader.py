@@ -3,6 +3,7 @@
 import api
 import main
 import pytest
+import quran_hadith
 from fastapi.testclient import TestClient
 
 KOL = {"id": "kol:p:1", "type": "passage", "collection": "kol", "source": "kol", "work_id": "kol:15.06",
@@ -34,6 +35,7 @@ class Engine:
 def engine(monkeypatch):
     found = Engine()
     monkeypatch.setattr(api, "request", found.request)
+    monkeypatch.setattr(quran_hadith, "ayah", lambda *_: None)  # no test may call the live site
     return found
 
 

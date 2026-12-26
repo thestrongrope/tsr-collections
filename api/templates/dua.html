@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% import "parts.html" as parts %}
+{% block title %}{{ row.title_en or row.title_ar }}{% endblock %}
+{% block head %}<link rel="canonical" href="{{ site }}/duas/{{ row.id }}">{% endblock %}
+{% block main %}
+<h1>{{ row.title_en or row.title_ar }}</h1>
+{% if blocks %}
+{% for block in blocks %}<p class="text"{% if block.type == 'arabic' %} lang="ar" dir="rtl"{% else %} dir="auto"{% endif %}>{{ block.text }}</p>
+{% endfor %}
+{% else %}
+{% if row.arabic_text %}<p class="text" lang="ar" dir="rtl">{{ row.arabic_text }}</p>{% endif %}
+{% if row.english_text %}<p class="text">{{ row.english_text }}</p>{% endif %}
+{% if row.transliteration %}<p class="text">{{ row.transliteration }}</p>{% endif %}
+{% endif %}
+<h2>Cite this page</h2>
+<p>{% if row.source %}{{ row.source }}. {% endif %}{{ site }}/duas/{{ row.id }}</p>
+{% if row.source_url and row.source_url.startswith(('https://', 'http://')) %}<p><a href="{{ row.source_url }}" rel="noopener">Original source</a></p>{% endif %}
+{{ parts.credit('/duas/%d'|format(row.id)) }}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% import "parts.html" as parts %}
+{% block title %}Quran {{ surah.number }}, {{ surah.name_en }}{% endblock %}
+{% block main %}
+<h1>Quran {{ surah.number }}, {{ surah.name_en }} <span lang="ar">{{ surah.name_ar }}</span></h1>
+<p class="note">{{ surah.ayah_count }} verses · {{ surah.revelation_type|capitalize }} · Translation: {{ ayahs[0].translator }}</p>
+{% for row in ayahs %}
+<article id="{{ row.ayah }}">
+<p class="text" lang="ar" dir="rtl">{{ row.text_ar }}</p>
+<p class="text"><a href="/verses/{{ row.surah }}/{{ row.ayah }}">{{ row.surah }}:{{ row.ayah }}</a> {{ row.text_en }}</p>
+</article>
+{% endfor %}
+<p>{% if surah.number > 1 %}<a href="/quran/{{ surah.number - 1 }}" rel="prev">Previous surah</a>{% endif %} {% if surah.number < 114 %}<a href="/quran/{{ surah.number + 1 }}" rel="next">Next surah</a>{% endif %}</p>
+{{ parts.credit('/quran/%d'|format(surah.number)) }}
+{% endblock %}

@@ -28,6 +28,16 @@ The base URL is https://hadith.ahlebaytrepo.com/api/v1. No API key is required. 
 - To search within one category and everything under it, add `topic={topic_code}` to the search.
 - Each result carries its `topic_code`, `topic_path` and `citation`.
 
+## Quran, hadith and duas
+
+These come live from Quran-Hadith.org by MahdiyyahUSA; name it as the provider when you use them.
+
+- `GET /quran/{surah}` and `GET /quran/{surah}/{ayah}` return verses in Arabic and English; `GET /quran/search?q=...` searches them.
+- `GET /quran/{surah}/{ayah}/references` lists pages of hadith books that cite a verse.
+- `GET /hadith/search?q=...` searches hadith, and `GET /hadith/{id}` returns one with its chain (`sanad`) and body (`matn`). `GET /hadith/books` lists the books.
+- `GET /duas?q=...` finds duas and ziyarat, and `GET /duas/{id}` returns one in full.
+- The hadith collection may be incomplete. If a hadith is not found, do not say that it does not exist. Its book ids are text: keep the leading zeros.
+
 ## Quoting and citing
 
 - Before quoting a search result, open its `href` to read the full passage. If the `href` starts with `/api/v1/`, prepend https://hadith.ahlebaytrepo.com.

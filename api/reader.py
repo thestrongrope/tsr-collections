@@ -3,6 +3,8 @@
 Every page is complete HTML without scripts, has a permanent address and says how to cite what it shows.
 """
 
+import json
+import re
 from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import quote, urlencode
@@ -11,9 +13,11 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import HTMLResponse, PlainTextResponse
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup, escape
 from starlette.exceptions import HTTPException as AnyHTTPException
 
 import api
+import quran_hadith
 
 SITE = "https://collections.thestrongrope.com"
 PAGE_SIZE = 10
@@ -74,7 +78,22 @@ def excerpt(text):
     return text[:EXCERPT].rsplit(None, 1)[0] + " …"
 
 
-templates.env.filters.update(cite=cite, link=link, excerpt=excerpt)
+def marked(snippet):
+    """A search snippet from Quran-Hadith.org: its <mark> tags are kept and everything else is escaped."""
+    return Markup(re.sub(r"&lt;(/?mark)&gt;", r"<\1>", str(escape(snippet or ""))))  # noqa: S704
+
+
+def cite_hadith(row, book=None):
+    book = book or {}
+    name = book.get("title_en") or row.get("book_title_en") or book.get("title_ar") or row.get("book_title_ar")
+    number = row.get("hadith_number_display") or row.get("hadith_number")
+    parts = [book.get("author_en"), name, f"vol. {row['volume']}", f"p. {row['page']}" if row["page"] > 0 else None,
+             f"no. {number}" if number else None]
+    return ", ".join(part for part in parts if part)
+
+
+templates.env.filters.update(cite=cite, link=link, excerpt=excerpt, marked=marked, cite_hadith=cite_hadith)
+templates.env.globals.update(provider=quran_hadith.PROVIDER)
 
 
 def show(http_request, name, status_code=200, **context):
@@ -167,10 +186,74 @@ def verse(request: Request, surah: int, ayah: int, source: Literal["altafsir", "
           offset: api.Offset = 0):
     if not 1 <= surah <= 114 or ayah < 1:
         raise HTTPException(404, "There is no such verse")
+    try:
+        text = quran_hadith.ayah(surah, ayah)
+    except HTTPException as exc:
+        if exc.status_code == 404:
+            raise
+        text = None  # the commentary is ours and is shown even when the verse's text cannot be fetched
     result = passages(api.criteria("passage", surah=surah, ayah=ayah, source=source), offset,
                       [{"work_id": "asc"}, {"position": "asc"}, {"id": "asc"}])
-    return show(request, "verse.html", surah=surah, ayah=ayah, source=source, result=result,
+    return show(request, "verse.html", surah=surah, ayah=ayah, text=text, source=source, result=result,
                 pager=pager(request, result))
+
+
+@router.get("/quran")
+def quran(request: Request, q: Annotated[str, Query(max_length=300)] = "", offset: quran_hadith.Skip = 0):
+    if not q.strip():
+        return show(request, "quran.html", q="", surahs=quran_hadith.surahs()["surahs"])
+    result = quran_hadith.search_quran(q, limit=PAGE_SIZE, offset=offset)
+    result = {**result, "limit": PAGE_SIZE, "offset": offset}
+    return show(request, "quran.html", q=q, result=result, pager=pager(request, result))
+
+
+@router.get("/quran/{surah}")
+def surah(request: Request, surah: quran_hadith.Surah):
+    return show(request, "surah.html", **quran_hadith.surah(surah))
+
+
+@router.get("/hadith")
+def hadiths(request: Request, q: Annotated[str, Query(max_length=300)] = "", book: api.Filter = None,
+            offset: quran_hadith.Skip = 0):
+    if not q.strip():
+        return show(request, "hadiths.html", q="", books=quran_hadith.hadith_books()["books"])
+    result = quran_hadith.search_hadith(q, books=book, limit=PAGE_SIZE, offset=offset)
+    # Its count of strong matches stops at 100.
+    relation = "gte" if result["total"] >= 100 else "eq"
+    result = {**result, "limit": PAGE_SIZE, "offset": offset, "total_relation": relation}
+    return show(request, "hadiths.html", q=q, book=book, result=result, pager=pager(request, result))
+
+
+@router.get("/hadith/books/{book_id}")
+def hadith_book(request: Request, book_id: quran_hadith.BookId, volume: api.Position = None,
+                page: int | None = None, offset: quran_hadith.Skip = 0):
+    book = next((b for b in quran_hadith.hadith_books()["books"] if b["id"] == book_id), None)
+    if book is None:
+        raise HTTPException(404, "Record not found")
+    result = quran_hadith.book_hadiths(book_id, volume=volume, page=page, limit=PAGE_SIZE, offset=offset)
+    result = {**result, "limit": PAGE_SIZE, "offset": offset}
+    return show(request, "hadith_book.html", book=book, volume=volume, page=page, result=result,
+                pager=pager(request, result))
+
+
+@router.get("/hadith/{hadith_id}")
+def hadith(request: Request, hadith_id: quran_hadith.Number):
+    found = quran_hadith.hadith(hadith_id)
+    return show(request, "hadith.html", row=found["hadith"], book=found["book"],
+                previous=found.get("prevHadithId"), following=found.get("nextHadithId"))
+
+
+@router.get("/duas")
+def duas(request: Request, q: api.Filter = None, category: api.Filter = None, offset: quran_hadith.Skip = 0):
+    result = quran_hadith.duas(q=q or None, category=category, limit=50, offset=offset)
+    result = {**result, "limit": 50, "offset": offset}
+    return show(request, "duas.html", q=q, result=result, pager=pager(request, result))
+
+
+@router.get("/duas/{dua_id}")
+def dua(request: Request, dua_id: quran_hadith.Number):
+    row = quran_hadith.dua(dua_id)
+    return show(request, "dua.html", row=row, blocks=json.loads(row.get("content_blocks") or "[]"))
 
 
 async def error_page(http_request, exc):
