@@ -62,6 +62,11 @@ def test_text_from_a_source_is_never_treated_as_html(client, engine):
     assert "<script" not in searched
 
 
+def test_every_page_links_to_its_source_code(client, engine):
+    assert "https://github.com/thestrongrope/tsr-collections" in client.get("/reader/passages/kol:p:1").text
+    assert "https://github.com/thestrongrope/tsr-collections" in client.get("/reader/passages/none").text
+
+
 def test_a_source_link_must_be_a_web_address(client, engine):
     engine.documents["kol:p:1"] = {**KOL, "source_url": "javascript:alert(1)"}
     assert "javascript:" not in client.get("/reader/passages/kol:p:1").text
