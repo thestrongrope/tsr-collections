@@ -1,5 +1,9 @@
 {% macro direction(language) %}lang="{{ language or '' }}" dir="{{ 'rtl' if language in ('ar', 'fa', 'ur') else 'auto' }}"{% endmacro %}
 
+{% macro credit(path='', hadith=False) %}<p class="note">Provided by <a href="{{ provider.url }}{{ path }}" rel="noopener">{{ provider.name }}</a>.{% if hadith %} Its hadith collection may be incomplete: a hadith not found here may still exist.{% endif %}</p>{% endmacro %}
+
+{% macro find(action, q, label, button) %}<form action="{{ action }}"><input type="search" name="q" value="{{ q or '' }}" aria-label="{{ label }}" maxlength="250" required><button>{{ button }}</button></form>{% endmacro %}
+
 {% macro search_form(q='', collection=None) %}
 <form action="/search">
 <input type="search" name="q" value="{{ q }}" aria-label="Words to search for" maxlength="300" required>

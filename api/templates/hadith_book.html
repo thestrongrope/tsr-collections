@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% import "parts.html" as parts %}
+{% block title %}{{ book.title_en or book.title_ar }}{% endblock %}
+{% block main %}
+<h1>{{ book.title_en or book.title_ar }}</h1>
+<p {{ parts.direction('ar') }}>{{ book.title_ar }}{% if book.author_ar %}، {{ book.author_ar }}{% endif %}</p>
+<form action="/hadith"><input type="hidden" name="book" value="{{ book.id }}"><input type="search" name="q" aria-label="Search in this book" maxlength="250" required><button>Search in this book</button></form>
+<form><label>Volume <input type="number" name="volume" min="0" value="{{ volume if volume is not none }}" required></label> <label>Page <input type="number" name="page" value="{{ page if page is not none }}"></label> <button>Open</button></form>
+<p>{{ parts.count(result) }} hadiths{% if result.actualPage %}, on page {{ result.actualPage }}{% endif %}.</p>
+{% for row in result.hadiths %}
+<article>
+<h2><a href="/hadith/{{ row.id }}">{{ row|cite_hadith(book) }}</a></h2>
+<p class="text" {{ parts.direction('ar') }}>{{ (row.full_text or '')|excerpt }}</p>
+{% if row.matn_en %}<p class="text">{{ row.matn_en|excerpt }}</p>{% endif %}
+</article>
+{% endfor %}
+{{ parts.pages(pager) }}
+{{ parts.credit(hadith=True) }}
+{% endblock %}

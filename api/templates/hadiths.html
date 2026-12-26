@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% import "parts.html" as parts %}
+{% block title %}{{ 'Hadith: ' ~ q if q else 'Hadith' }}{% endblock %}
+{% block main %}
+<h1>{{ 'Hadith: ' ~ q if q else 'Hadith' }}</h1>
+{{ parts.find('/hadith', q, 'Words in Arabic or English', 'Search hadith') }}
+{{ parts.credit(hadith=True) }}
+{% if q %}
+{% if book %}<p>Only in <a href="/hadith/books/{{ book }}">this book</a>.</p>{% endif %}
+<p>{{ parts.count(result) }} found.</p>
+{% for row in result.results %}
+<article>
+<h2><a href="/hadith/{{ row.id }}">{{ row|cite_hadith }}</a></h2>
+<p dir="auto">{{ row.snippet|marked }}</p>
+{% if row.imam_name_ar %}<p class="note">Attributed to: <bdi>{{ row.imam_name_ar }}</bdi></p>{% endif %}
+</article>
+{% endfor %}
+{{ parts.pages(pager) }}
+{% else %}
+<h2>Books</h2>
+<ul>{% for row in books %}<li><a href="/hadith/books/{{ row.id }}">{{ row.title_en or row.title_ar }}</a> <bdi lang="ar">{{ row.title_ar }}</bdi>, {{ '{:,}'.format(row.hadith_count) }}</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

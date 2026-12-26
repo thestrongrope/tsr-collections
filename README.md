@@ -8,7 +8,7 @@ lecture transcripts, searchable in Arabic, Persian and English. No key is needed
 - **What it holds today:** <https://hadith.ahlebaytrepo.com/api/v1/collections>
 
 The same texts are also plain web pages, for people and for AI assistants that can open a page but not call an
-API: `/`, `/search`, `/topics`, `/works` and `/verses/2/255`, on the same server as the API.
+API: `/`, `/search`, `/topics`, `/works`, `/verses/2/255`, `/quran`, `/hadith` and `/duas`, on the same server as the API.
 
 ## What is where
 
@@ -16,6 +16,7 @@ API: `/`, `/search`, `/topics`, `/works` and `/verses/2/255`, on the same server
 |---|---|
 | `api/` | the API (`api.py`; `main.py` starts it with the web pages), the release importer (`indexer.py`), the exporter (`exporter.py`) and the instructions for AI agents (`agents.md`) |
 | `api/reader.py`, `api/templates/` | the web pages, and `api/llms.txt`, their guide for AI assistants |
+| `api/quran_hadith.py` | the Quran, hadith and dua endpoints, answered live by [Quran-Hadith.org](https://quran-hadith.org) by MahdiyyahUSA; nothing is stored here |
 | `embeddings/` | the small service that lets topics be searched by meaning |
 | `scripts/smoke_compose.py` | starts a throwaway stack with a synthetic release and checks it |
 | `scripts/smoke.py` | checks a running API that holds the full release |
