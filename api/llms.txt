@@ -27,4 +27,4 @@ Search in Arabic first when you can: most of the texts are Arabic, and many have
 - Give the citation and the permanent link shown on that page, and label translations as translations.
 - If nothing is found, say so. Do not fill the gap from memory, and do not say that a hadith does not exist because it was not found here.
 
-If you can call an API, use {site}/api/v1/agents.md instead.
+If you can call an API, use {api}/agents.md instead.

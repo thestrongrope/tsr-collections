@@ -19,7 +19,8 @@ from starlette.exceptions import HTTPException as AnyHTTPException
 import api
 import quran_hadith
 
-SITE = "https://collections.thestrongrope.com"
+SITE = "https://hadith.ahlebaytrepo.com"
+BASE = "/reader"  # the same host serves the hadith website at its root
 PAGE_SIZE = 10
 EXCERPT = 1500
 LAST_OFFSET = 9900
@@ -28,8 +29,8 @@ COLLECTIONS = {"alvahy": "AlVahy", "bakri": "Bakri books and tafsir", "fiqh": "F
                "kol": "King of Links", "youtube": "TSR video transcripts"}
 
 templates = Jinja2Templates(Path(__file__).with_name("templates"))
-templates.env.globals.update(site=SITE, languages=LANGUAGES, collection_names=COLLECTIONS)
-router = APIRouter(default_response_class=HTMLResponse, include_in_schema=False)
+templates.env.globals.update(site=SITE, base=BASE, languages=LANGUAGES, collection_names=COLLECTIONS)
+router = APIRouter(prefix=BASE, default_response_class=HTMLResponse, include_in_schema=False)
 
 
 def timestamp(milliseconds):
@@ -69,7 +70,7 @@ def cite(row):
 
 def link(row):
     kind = "works" if row["type"] == "work" else "passages"
-    return f"/{kind}/{quote(row['id'], safe=':')}"
+    return f"{BASE}/{kind}/{quote(row['id'], safe=':')}"
 
 
 def excerpt(text):
@@ -119,6 +120,7 @@ def passages(filters, offset, sort):
     return api.listing([*filters, {"exists": {"field": "text"}}], PAGE_SIZE, offset, sort=sort)
 
 
+@router.get("")
 @router.get("/")
 def home(request: Request):
     return show(request, "home.html", lines=api.collection_lines().splitlines())
@@ -127,7 +129,8 @@ def home(request: Request):
 @router.get("/llms.txt", response_class=PlainTextResponse)
 def guide():
     text = Path(__file__).with_name("llms.txt").read_text(encoding="utf-8")
-    return text.replace("{site}", SITE).replace("{collections}", api.collection_lines())
+    text = text.replace("{api}", SITE + api.ROOT).replace("{site}", SITE + BASE)
+    return text.replace("{collections}", api.collection_lines())
 
 
 @router.get("/search")

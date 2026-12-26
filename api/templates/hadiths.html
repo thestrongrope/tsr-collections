@@ -5,11 +5,11 @@
 {{ parts.find('/hadith', q, 'Words in Arabic or English', 'Search hadith') }}
 {{ parts.credit(hadith=True) }}
 {% if q %}
-{% if book %}<p>Only in <a href="/hadith/books/{{ book }}">this book</a>.</p>{% endif %}
+{% if book %}<p>Only in <a href="{{ base }}/hadith/books/{{ book }}">this book</a>.</p>{% endif %}
 <p>{{ parts.count(result) }} found.</p>
 {% for row in result.results %}
 <article>
-<h2><a href="/hadith/{{ row.id }}">{{ row|cite_hadith }}</a></h2>
+<h2><a href="{{ base }}/hadith/{{ row.id }}">{{ row|cite_hadith }}</a></h2>
 <p dir="auto">{{ row.snippet|marked }}</p>
 {% if row.imam_name_ar %}<p class="note">Attributed to: <bdi>{{ row.imam_name_ar }}</bdi></p>{% endif %}
 </article>
@@ -17,6 +17,6 @@
 {{ parts.pages(pager) }}
 {% else %}
 <h2>Books</h2>
-<ul>{% for row in books %}<li><a href="/hadith/books/{{ row.id }}">{{ row.title_en or row.title_ar }}</a> <bdi lang="ar">{{ row.title_ar }}</bdi>, {{ '{:,}'.format(row.hadith_count) }}</li>{% endfor %}</ul>
+<ul>{% for row in books %}<li><a href="{{ base }}/hadith/books/{{ row.id }}">{{ row.title_en or row.title_ar }}</a> <bdi lang="ar">{{ row.title_ar }}</bdi>, {{ '{:,}'.format(row.hadith_count) }}</li>{% endfor %}</ul>
 {% endif %}
 {% endblock %}

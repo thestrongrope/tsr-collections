@@ -1,5 +1,7 @@
 """The reader's pages, checked without Elasticsearch."""
 
+import re
+
 import api
 import main
 import pytest
@@ -45,66 +47,68 @@ def client():
 
 
 def test_a_passage_page_holds_the_text_and_how_to_cite_it(client, engine):
-    page = client.get("/passages/kol:p:1")
+    page = client.get("/reader/passages/kol:p:1")
     assert page.status_code == 200
     assert "نص" in page.text
     assert "الأبطحي, تهذيب, vol. 2, p. 253, King of Links 15.06.7" in page.text
-    assert "https://collections.thestrongrope.com/passages/kol:p:1" in page.text
+    assert "https://hadith.ahlebaytrepo.com/reader/passages/kol:p:1" in page.text
 
 
 def test_text_from_a_source_is_never_treated_as_html(client, engine):
-    page = client.get("/passages/kol:p:1").text
+    page = client.get("/reader/passages/kol:p:1").text
     assert "A &lt;b&gt;text&lt;/b&gt;" in page
     assert "<b>" not in page
-    searched = client.get("/search", params={"q": "<script>x</script>"}).text
+    searched = client.get("/reader/search", params={"q": "<script>x</script>"}).text
     assert "<script" not in searched
 
 
 def test_a_source_link_must_be_a_web_address(client, engine):
     engine.documents["kol:p:1"] = {**KOL, "source_url": "javascript:alert(1)"}
-    assert "javascript:" not in client.get("/passages/kol:p:1").text
+    assert "javascript:" not in client.get("/reader/passages/kol:p:1").text
 
 
 def test_a_king_of_links_volume_is_not_given_without_its_book(client, engine):
     engine.documents["kol:p:1"] = {**KOL, "citation": {"book_ar": None}}
-    page = client.get("/passages/kol:p:1").text
+    page = client.get("/reader/passages/kol:p:1").text
     assert "King of Links 15.06.7" in page
     assert "p. 253" not in page
 
 
 def test_search_falls_back_from_the_phrase_to_all_words(client, engine):
     engine.hits = {"'operator': 'and'": [{"_source": KOL, "highlight": {"text": ["<mark>نص</mark>"]}}]}
-    page = client.get("/search", params={"q": "one two"}).text
+    page = client.get("/reader/search", params={"q": "one two"}).text
     assert "none has the exact phrase" in page
     assert "<mark>نص</mark>" in page
 
 
 def test_a_missing_record_is_a_page_in_the_reader_and_json_in_the_api(client, engine):
-    page = client.get("/passages/none")
+    page = client.get("/reader/passages/none")
     assert page.status_code == 404
     assert page.headers["content-type"].startswith("text/html")
     assert client.get("/api/v1/passages/none").json() == {"detail": "Record not found"}
-    assert client.get("/verses/115/1").status_code == 404
+    assert client.get("/reader/verses/115/1").status_code == 404
 
 
 def test_a_record_outside_the_public_collections_has_no_page(client, engine):
     engine.documents["private:p:1"] = {**KOL, "id": "private:p:1", "collection": "private"}
-    assert client.get("/passages/private:p:1").status_code == 404
+    assert client.get("/reader/passages/private:p:1").status_code == 404
 
 
 def test_next_page_keeps_the_search(client, engine):
     engine.hits = {"match": [{"_source": KOL}] * 11}
-    page = client.get("/search", params={"q": "a b", "collection": "kol"}).text
-    assert "/search?q=a+b&amp;collection=kol&amp;offset=10" in page
+    page = client.get("/reader/search", params={"q": "a b", "collection": "kol"}).text
+    assert "/reader/search?q=a+b&amp;collection=kol&amp;offset=10" in page
 
 
 def test_verse_pages_leave_out_records_without_text(client, engine):
-    assert client.get("/verses/2/255").status_code == 200
+    assert client.get("/reader/verses/2/255").status_code == 200
     assert {"exists": {"field": "text"}} in engine.bodies[-1]["query"]["bool"]["filter"]
 
 
-@pytest.mark.parametrize("path", ["/", "/search", "/topics", "/works", "/llms.txt"])
+@pytest.mark.parametrize("path", ["", "/", "/search", "/topics", "/works", "/llms.txt"])
 def test_the_entry_pages_open(client, engine, path):
-    page = client.get(path)
+    page = client.get("/reader" + path, follow_redirects=False)
     assert page.status_code == 200
-    assert "{collections}" not in page.text
+    assert not re.search(r"\{(site|api|collections)\}", page.text)
+    links = re.findall(r'(?:href|action)="(/[^"]*)"', page.text)
+    assert [link for link in links if not link.startswith(("/reader", "/api/v1/"))] == []

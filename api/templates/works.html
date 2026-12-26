@@ -2,8 +2,8 @@
 {% block title %}Works{% endblock %}
 {% block main %}
 <h1>Works{% if collection %}: {{ collection_names[collection] }}{% endif %}</h1>
-<p>{% for id, name in collection_names.items() %}<a href="/works?collection={{ id }}">{{ name }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
-<form action="/works">
+<p>{% for id, name in collection_names.items() %}<a href="{{ base }}/works?collection={{ id }}">{{ name }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+<form action="{{ base }}/works">
 {% if collection %}<input type="hidden" name="collection" value="{{ collection }}">{% endif %}
 <input type="search" name="q" value="{{ q or '' }}" aria-label="Title or author" maxlength="250">
 <button>Find a work</button>
